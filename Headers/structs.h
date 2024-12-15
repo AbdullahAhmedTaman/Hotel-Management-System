@@ -1,44 +1,41 @@
 #ifndef STRUCTS_H
 #define STRUCTS_H
 
-typedef struct
-{
-    char username[100];
-    char password[100];
-}USER;
+#define MAX_STRING_LENGTH 100
+#define DATE_LENGTH 11 /* Format: YYYY-MM-DD */
 
-typedef struct 
-{
-    int number;
-    char status[10];     /* Available-Reserved */
-    char category[11];   /* SeaView-LakeView-GardenView */
-    int ppn;             /* Price per night */
-}ROOM;
+typedef enum { Available, Reserved } RoomStatus;
+typedef enum { SeaView, LakeView, GardenView } RoomCategory;
 
-typedef struct 
-{
-    char email[100];
-    int number;
-    int id;
-}CONTACTINFO;
+typedef struct {
+    char username[MAX_STRING_LENGTH];
+    char password[MAX_STRING_LENGTH];
+} User;
 
-typedef struct 
-{
-    char name[100];
-    CONTACTINFO contact;
-}CUSTOMER;
+typedef struct {
+    int number;                /* Unique room number */
+    RoomStatus status;         /* Room availability status */
+    RoomCategory category;     /* Type of room view */
+    int ppn;                   /* Price per night */
+} Room;
 
-typedef struct 
-{
-    CUSTOMER customer;
-    char cid[100];      /* Check-in date */
-    int non;            /* Number of nights */
-    ROOM room;          /* Might only use room category */
-    int id;             /* Reservation ID */
-}RESERVATION;
+typedef struct {
+    char email[MAX_STRING_LENGTH];
+    int phone_number;
+    int id;                    /* Unique contact ID */
+} ContactInfo;
+
+typedef struct {
+    char name[MAX_STRING_LENGTH];
+    ContactInfo contact;
+} Customer;
+
+typedef struct {
+    Customer customer;
+    char check_in_date[DATE_LENGTH]; /* Check-in date in format YYYY-MM-DD */
+    int num_nights;                  /* Number of nights */
+    Room room;                       /* Room information */
+    int reservation_id;              /* Unique reservation ID */
+} Reservation;
 
 #endif
-
-
-
-
