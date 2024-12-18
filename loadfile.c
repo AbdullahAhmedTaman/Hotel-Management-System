@@ -2,18 +2,44 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "Headers/structs.h"  // EDIT THIS PATH ACCORDING TO YOUR DIRECTORY STRUCTER!!!
+#include "Headers/structs.h"
 
-// Function to read reservations from file
-void read_Res(Reservation r[], int n) {
-    char string_line[100];
-    FILE *Reserve = fopen("Reservation.txt", "r");  // EDIT THIS PATH ACCORDING TO YOUR DIRECTORY STRUCTER!!!
-    
-    if (!Reserve) {
-        perror("Error opening file");
-        return;
+// Open files and pass file pointers by reference
+int open_files(FILE **res, FILE **room, FILE **user) {
+    *res = fopen("Files\\Reservation.txt", "r+");
+    if (!*res) {
+        perror("Error opening Reservation file");
+        return 0;
     }
 
+    *room = fopen("Files\\Room.txt", "r+");
+    if (!*room) {
+        perror("Error opening Room file");
+        fclose(*res); // Close the previously opened file
+        return 0;
+    }
+
+    *user = fopen("Files\\users.txt", "r+");
+    if (!*user) {
+        perror("Error opening Users file");
+        fclose(*res);
+        fclose(*room);
+        return 0;
+    }
+
+    return 1;
+}
+
+// Close files safely
+void close_files(FILE *res, FILE *room, FILE *user) {
+    if (res) fclose(res);
+    if (room) fclose(room);
+    if (user) fclose(user);
+}
+
+// Function to read reservations from file
+void read_Res(Reservation r[], int n, FILE *Reserve) {
+    char string_line[100];
     int i = 0;
     while (fgets(string_line, sizeof(string_line), Reserve) && i < n) {
         char *token, *datetoken, date[15];
@@ -74,15 +100,18 @@ void read_Res(Reservation r[], int n) {
 
         i++;
     }
-
-    fclose(Reserve);
 }
 
 int main() {
-    Reservation res_arr[2];
+    FILE *reservation = NULL, *room = NULL, *users = NULL;
+
+    // Open files
+    if (!open_files(&reservation, &room, &users)) return 0; // Exit on failure
+
+    Reservation res_arr[2] = {0}; // Initialize array
 
     // Read reservations from file
-    read_Res(res_arr, 2);
+    read_Res(res_arr, 2, reservation);
 
     // Print the reservations
     for (int i = 0; i < 2; i++) {
@@ -98,5 +127,6 @@ int main() {
         printf("--------------------------------------------------\n");
     }
 
+    close_files(reservation, room, users);
     return 0;
 }
