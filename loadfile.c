@@ -2,12 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "Headers/structs.h"
+#include "Headers/structs.h"  // EDIT THIS PATH ACCORDING TO YOUR DIRECTORY STRUCTER!!!
 
 // Function to read reservations from file
 void read_Res(Reservation r[], int n) {
     char string_line[100];
-    FILE *Reserve = fopen("Reservation.txt", "r");
+    FILE *Reserve = fopen("Reservation.txt", "r");  // EDIT THIS PATH ACCORDING TO YOUR DIRECTORY STRUCTER!!!
     
     if (!Reserve) {
         perror("Error opening file");
