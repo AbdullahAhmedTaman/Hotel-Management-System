@@ -61,10 +61,51 @@ void read_Reservation(Reservation r[], int n, FILE *Reserve) {
         i++;
     }
 }
+void formatString(char *str) {
+    int i = 0, j = 0;
+    int capitalizeNext = 1;
+
+    while (str[i] != '\0') {
+        if (isspace(str[i])) {
+            // Skip extra spaces and ensure a single space between words
+            if (!isspace(str[i + 1]) && str[i + 1] != '\0' && j > 0) {
+                str[j++] = ' '; // Add a single space between words
+            }
+            i++;
+            continue;
+        }
+
+        if (capitalizeNext) {
+            str[j++] = toupper(str[i]); // Capitalize the first letter
+            capitalizeNext = 0;        // Reset flag
+        } else {
+            str[j++] = tolower(str[i]); // Lowercase for other letters
+        }
+
+        // If the next character is a space or end of input, set flag to capitalize
+        if (isspace(str[i + 1]) || str[i + 1] == '\0') {
+            capitalizeNext = 1;
+        }
+
+        i++;
+    }
+
+    // Remove trailing space if present
+    if (j > 0 && str[j - 1] == ' ') {
+        j--;
+    }
+
+    str[j] = '\0'; // Null-terminate the string
+}
 
 void view_coustmer_details(char name[], char id[], Reservation r[], int n) {
+    int m=strlen(name),i=0;
+    formatString(name);
     int flag=1,res_id = atoi(id);
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) { // if input is \n
+        if(m<1)
+        {flag=0;
+        break;}
         if (strcmp(name, r[i].customer.name) == 0 || (r[i].reservation_id == res_id&&r[i].reservation_id!=0)) {
             printf("Name: %s\n", r[i].customer.name);
             printf("Reservation ID: %d\n", r[i].reservation_id);
@@ -80,6 +121,7 @@ void view_coustmer_details(char name[], char id[], Reservation r[], int n) {
 }
 
 int main() {
+    system("color b0");
     Reservation r[100];
     FILE*res,*rooms,*users;
     open_files(&res,&rooms,&users);
