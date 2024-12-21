@@ -83,21 +83,15 @@ void read_Reservation(Reservation r[], int n, FILE *Reserve) {
         i++;
     }
 }
-
-// Function to trim leading and trailing spaces
-void trim(char *str) {
-    int i = 0, j = strlen(str) - 1;
-
-    // Trim leading spaces
-    while (isspace((unsigned char)str[i])) i++;
-
-    // Trim trailing spaces
-    while (j >= 0 && isspace((unsigned char)str[j])) j--;
-
-    // Shift and null-terminate
-    memmove(str, str + i, j - i + 1);
-    str[j - i + 1] = '\0';
+void remove_spaces(char* str) {
+    char* d = str;
+    do {
+        while (*d == ' ') {
+            ++d;
+        }
+    } while (*str++ = *d++);
 }
+
 
 // Read rooms from Room.txt
 void read_Rooms(Room r[], int *count, FILE *room) {
@@ -162,7 +156,7 @@ int main() {
 
     printf("Enter the room number: ");
     if (fgets(room_number, sizeof(room_number), stdin)) {
-        trim(room_number);
+        remove_spaces(room_number);
         update_room_status(room_number, room_count, rooms, &room_file);
     } else {
         printf("Invalid input.\n");
