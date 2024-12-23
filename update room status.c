@@ -117,8 +117,8 @@ void update_Room(Room r[], int n, FILE **room) {
 }
 
 // Update room status
-void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room_file) {
-    int room_number = atoi(room_n),flag=1;
+void update_room_status(int room_number, int room_count, Room rooms[], FILE **room_file) {
+    int flag=1;
     for (int i = 0; i < room_count; i++) {
         if (rooms[i].number == room_number) {
             if (strcmp(rooms[i].status, "Available") == 0)
@@ -144,24 +144,24 @@ void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room
 int main() {
     Reservation reservations[100];
     Room rooms[100];
-    int room_count = 0;
+    int room_count = 0,room_n;
     char room_number[100];
-    FILE *reservation_file = NULL, *room_file = NULL, *users_file = NULL;
+    FILE *reservation = NULL, *room = NULL, *users = NULL;
 
-    if (!open_files(&reservation_file, &room_file, &users_file)) {
+    if (!open_files(&reservation, &room, &users)) {
         return 1; // Exit if files can't be opened
     }
 
-    read_Rooms(rooms, &room_count, room_file);
-
+    read_Rooms(rooms, &room_count, room);
     printf("Enter the room number: ");
     if (fgets(room_number, sizeof(room_number), stdin)) {
         remove_spaces(room_number);
-        update_room_status(room_number, room_count, rooms, &room_file);
+        room_n=atoi(room_number);
+        update_room_status(room_n, room_count, rooms, &room);
     } else {
         printf("Invalid input.\n");
     }
 
-    close_files(reservation_file, room_file, users_file);
+    close_files(reservation, room, users);
     return 0;
 }
