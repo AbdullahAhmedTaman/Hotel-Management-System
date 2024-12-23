@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 // Exit function
-void exitProgram()
+void exit_Program()
 {
     char exit_value[10];
     label:
@@ -39,7 +39,7 @@ int main()
 {
    // printf("Welcome to the hotel management system!\n");
 
-    exitProgram();
+    exit_Program();
 
     return 0;
 }
