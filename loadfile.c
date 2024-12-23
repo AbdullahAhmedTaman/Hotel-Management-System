@@ -427,19 +427,49 @@ int read_non(Reservation *r)
 
 int read_room_category(char *category)
 {
-    char cat[15];
-    printf("Choose Room Category Number: \n1: SeaView\n2: LakeView\n3: GardenView");
-    fgets(cat, 15, stdin);
-    cat[strcspn(cat, "\n")] = '\0';
-    formatString(cat);
-    remove_spaces(cat);
-    printf("the category you chose: %s", cat);
-    if(strcmp(cat, "SeaView") == 0 || strcmp(cat, "LakeView") == 0 || strcmp(cat, "GardenView") == 0)
+    char input[15];
+    int choice;
+    printf("Choose Room Category Number:\n1: SeaView\n2: LakeView\n3: GardenView\n");
+
+    while (1)
     {
-        strcpy_s(category, 100, cat);
-        return 1;       // read Category successfully
+        printf("Enter your choice (1, 2, or 3): ");
+        fgets(input, sizeof(input), stdin);
+
+        // Remove newline character from input
+        input[strcspn(input, "\n")] = '\0';
+
+        // Try converting to an integer
+        char *endptr;
+        choice = strtol(input, &endptr, 10);
+
+        // Validate if the input is a number and within the range
+        if (endptr != input && *endptr == '\0' && (choice >= 1 && choice <= 3))
+        {
+            break; // Valid input
+        }
+        else
+        {
+            printf("Invalid input. Please enter a valid number (1, 2, or 3).\n");
+        }
     }
-    else return 0;
+
+    // Map choice to category
+    switch (choice)
+    {
+    case 1:
+        strcpy(category, "SeaView");
+        break;
+    case 2:
+        strcpy(category, "LakeView");
+        break;
+    case 3:
+        strcpy(category, "GardenView");
+        break;
+    }
+
+    printf("The category you chose: %s\n", category);
+    return 1; // Successfully read category
 }
 
 int random_is_present(int num, Reservation r[], int size) {
