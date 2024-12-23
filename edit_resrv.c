@@ -167,19 +167,17 @@ void update_Room(Room r[], int n, FILE **room) {
 }
 
 
-Room find_room(Room room[], int n, char *category)
-{
-    Room r={0};
-    for(int i=0; i<n; i++)
-    {
-        if(strcmp(room[i].category, category)==0 && strcmp(room[i].status, "Available")==0)
-            r = room[i];
+Room find_room(Room room[], int n, char *category) {
+    for (int i = 0; i < n; i++) {
+        if (strcmp(room[i].category, category) == 0 && strcmp(room[i].status, "Available") == 0) {
+            return room[i];
+        }
     }
-
+    Room r = {0}; // Default empty room if no match is found
     return r;
 }
 
-int read_room_category(char category)
+int read_room_category(char*category)
 {
     char input[15];
     int choice;
@@ -396,7 +394,7 @@ int read_date(Date *d)
     d->day=day;
     return 1;
 }
-void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation,FILE **room)
+void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation,FILE **Room)
 {
     //validate id and room num don't forget
     int  res_id = 0, room_number = 0, found = 0; //found flag as indication the resrv was found
@@ -583,9 +581,9 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
                 r[i].num_nights = atoi(input);
             }
 
-            // Modify Room category
+             //Modify Room category
 
-            /*if(strcmp(r[i].status,"confirmed")==0)
+            if(strcmp(r[i].status,"confirmed")==0){}
                 is_confirmed = 1;
 
             int old_room_num = r[i].room.number;
@@ -598,9 +596,10 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
 
 
             r[i].room = find_room(room_arr,n,category);
+            printf("%d",r[i].room.number);
 
             if(r[i].room.number==0)
-                printf("The %s category is not available\n",category);*/
+                printf("The %s category is not available\n",category);
 
 
 
@@ -646,10 +645,13 @@ int main() {
 
     // Read rooms from file
     int n = 0;
+
     read_Rooms(room_arr,&n,room);
 
     // Edit a reservation
     edit_Reservation(res_arr,room_arr,5, &reservation,&room);
+
+
 
 
     close_files(reservation, room, users);
