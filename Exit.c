@@ -2,65 +2,43 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "Headers\structs.h"
-
-int saveChanges()
-{
-    char input[10];
-    char * endptr;
-    int choice;
-
-    printf("\aare you sure you want to save changes? (1: save, 0: discard) ");
-    while(1)
-    {
-        if (fgets(input,sizeof(input),stdin) != NULL)
-        {
-            // converts input string into a long integer, to the base 10 for the decimal number system
-            choice = strtol(input,&endptr,10);
-
-            // ensures that the input was successfully converted and is either 1 or 0
-            if (endptr!=input && *endptr=='\n' && (choice == 1 || choice == 0))
-            {
-                break;
-            }
-
-            printf("\aplease enter valid response! (1: save, 0: discard) ");
-
-        }
-    }
-
-    return choice;
-}
-// Placeholder for saving data
-void saveData()
-{
-    printf("Saving data...\n");
-    printf("Data saved successfully.\n");
-    printf("\a");
-}
-
 // Exit function
 void exitProgram()
 {
-    int choice = saveChanges(); // Ask the user whether to save changes
-    if (choice == 1)
-    {
-        saveData(); // Save changes
-    }
-    else
-    {
-        printf("Changes discarded.\n");
-    }
+    char exit_value[10];
+    label:
+    printf("Do you want to exit the program (press 1 for YES or 0 for NO): ");
+     if (fgets(exit_value,sizeof(exit_value),stdin) != NULL)
+     {
+         // Remove trailing newline character
+         exit_value[strcspn(exit_value, "\n")] = '\0';
 
-    printf("Exiting the hotel management system. Goodbye!\n");
-    exit(0); // Exit the program
+         if(strcmp(exit_value,"1")==0)
+            {
+                printf("\aYou have exited the program.\n");
+                exit(0);
+            }
+         else if (strcmp(exit_value,"0")==0)
+         {
+              printf("\aReturning to the main Menu...\n");
+              return;
+
+         }
+         else
+            {
+                printf("Invalid input, please try again.\n");
+                goto label;
+
+            }
+
+
+}
 }
 
 int main()
 {
-    printf("Welcome to the hotel management system!\n");
+   // printf("Welcome to the hotel management system!\n");
 
-    // Call exit function when ready to close the program
     exitProgram();
 
     return 0;
