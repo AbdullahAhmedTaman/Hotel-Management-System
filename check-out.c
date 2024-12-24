@@ -19,25 +19,24 @@ int isLeap(int year)
     return (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 }
 
-int read_date(Date *d) //ask to generalize this function
+int read_date(Date *d)
 {
     char date[100], tmpdate[100], *token;
     int i=0, day, month, year;
-    printf("check-in Date: ");
     fgets(date, 100, stdin);
+    if(date[0]=='\n') return 5;
     trim(date);
     strcpy_s(tmpdate, 100, date);
     int n = strlen(date);
     for(i; i<n; i++)
     {
         if(isspace(date[i]) || date[i]=='/' || date[i]=='-') continue;
-
+        
         else if(!isdigit(date[i])) return 0;
     }
     token = strtok(tmpdate, " /-"); // tokinize on different types of date formats
     int j = 0;
-    while (token != NULL)
-    {
+    while (token != NULL) {
         if (j == 0)
             day = atoi(token);
         else if (j == 1)
@@ -180,14 +179,14 @@ void update_room_status(int room_number, int room_count, Room rooms[], FILE **ro
 
 int open_files(FILE **res, FILE **room, FILE **user)
 {
-    *res = fopen("Reservation.txt", "r+");
+    *res = fopen("Files\\Reservation.txt", "r+");
     if (!*res)
     {
         perror("Error opening Reservation file");
         return 0;
     }
 
-    *room = fopen("Room.txt", "r+");
+    *room = fopen("Files\\Room.txt", "r+");
     if (!*room)
     {
         perror("Error opening Room file");
@@ -195,7 +194,7 @@ int open_files(FILE **res, FILE **room, FILE **user)
         return 0;
     }
 
-    *user = fopen("users.txt", "r+");
+    *user = fopen("Files\\users.txt", "r+");
     if (!*user)
     {
         perror("Error opening Users file");
@@ -226,7 +225,7 @@ void read_Reservation(Reservation r[], int n, FILE *Reserve)
         char tmpstr[200];
         strcpy(tmpstr, string_line);
 
-        token = strtok(tmpstr, " ");
+        token = strtok(tmpstr, ",");
         int k = 0;
 
         while (token != NULL)
@@ -360,6 +359,7 @@ void deleteReservation (int room_num, Reservation res[], int n, FILE **Reserve) 
     }
     update_Reservation(res,n,&*Reserve);
 }
+
 void check_out(Reservation *r, Room  *rooms, int n, int room_num, int room_count, FILE **room, FILE **reservation)
 {
     float bill;
@@ -368,9 +368,11 @@ void check_out(Reservation *r, Room  *rooms, int n, int room_num, int room_count
 
     for (int i = 0; i<n; i++)
     {
+         
         if(strcmp(r[i].status,"confirmed") == 0)
         {
 try_again:
+            
             printf("enter checkout date: ");
             valid = read_date(&checkout_d);
             Date actualcheckout = addingDays(checkout_d,r[i].num_nights);
@@ -399,10 +401,14 @@ try_again:
                     }
                     if (choice == 0)
                         return;
-                    else if (choice == 1)
-                        goto try_again;
+                    else if (choice == 1) 
+                       goto try_again;
+
+                    /* ask user for room number */
                 }
             }
+
+            /* for loop to find the room number */
 
             if (checkout_d.day == actualcheckout.day && checkout_d.month == actualcheckout.month && checkout_d.year == actualcheckout.year)
             {
@@ -420,7 +426,7 @@ try_again:
             }
             update_room_status(0, 10, rooms, &*room);
             update_Reservation(r, n, &*reservation);
-            deleteReservation (0,r,10,&*reservation);
+            deleteReservation (0,r,10,&*reservation);  // modify after finish!!
         }
     }
 
@@ -429,20 +435,35 @@ try_again:
 int main()
 {
     FILE *reservation = NULL, *room = NULL, *users = NULL;
-
+    
     // Open files
     if (!open_files(&reservation, &room, &users)) {printf("it works"); return 0; }// Exit on failure
+    
 
     int n=10, room_num=0, room_count=0;
     char room_number[100];
     Reservation res_arr[10] = {0}; // Initialize array
-    Room room_arr[10] = {0};
+    Room room_arr[100] = {0};
 
     // Read reservations from file
     read_Reservation(res_arr, n, reservation);
+    for (int i = 0; i < 5; i++) { // Correct loop range
+        printf("Reservation ID: %d\n", res_arr[i].reservation_id);
+        printf("Room number: %d\n", res_arr[i].room.number);
+        printf("Reservation status: %s\n", res_arr[i].status);
+        printf("Customer name: %s\n", res_arr[i].customer.name);
+        printf("Customer ID: %s\n", res_arr[i].customer.id);
+        printf("Number of nights: %d\n", res_arr[i].num_nights);
+        printf("Check-in date: %02d-%02d-%d\n",
+               res_arr[i].check_in_date.day, res_arr[i].check_in_date.month,
+               res_arr[i].check_in_date.year);
+        printf("Email: %s\n", res_arr[i].customer.email);
+        printf("Phone number: %s\n", res_arr[i].customer.phone_number);
+        printf("--------------------------------------------------\n");}
     read_Rooms(room_arr, &room_num, room);
 
     check_out(res_arr, room_arr, 10, 0, 0, &room, &reservation);
+    printf("dfpk");
 
     close_files(reservation, room, users);
     return 0;
