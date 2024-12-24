@@ -40,10 +40,10 @@ void close_files(FILE *res, FILE *room, FILE *user) {
 }
 
 // Function to read reservations from file
-void read_Reservation(Reservation r[], int n, FILE *Reserve) {
+int read_Reservation(Reservation r[], int n, FILE *Reserve) {
     char string_line[200], date[15], *datetoken;
-    int i = 0;
-    while (fgets(string_line, sizeof(string_line), Reserve) && i < n) {
+    int count = 0; // Count of successfully read reservations
+    while (fgets(string_line, sizeof(string_line), Reserve) && count < n) {
         char *token;
         char tmpstr[200];
         strcpy(tmpstr, string_line);
@@ -54,32 +54,32 @@ void read_Reservation(Reservation r[], int n, FILE *Reserve) {
         while (token != NULL) {
             switch (k) {
                 case 0:
-                    r[i].reservation_id = atoi(token);
+                    r[count].reservation_id = atoi(token);
                     break;
                 case 1:
-                    r[i].room.number = atoi(token);
+                    r[count].room.number = atoi(token);
                     break;
                 case 2:
-                    strcpy(r[i].status, token);
+                    strcpy(r[count].status, token);
                     break;
                 case 3:
-                    strcpy(r[i].customer.name, token);
+                    strcpy(r[count].customer.name, token);
                     break;
                 case 4:
-                    strcpy(r[i].customer.id, token);
+                    strcpy(r[count].customer.id, token);
                     break;
                 case 5:
-                    r[i].num_nights = atoi(token);
+                    r[count].num_nights = atoi(token);
                     break;
                 case 6:
                     strcpy(date, token);
                     break;
                 case 7:
-                    strcpy(r[i].customer.email, token);
+                    strcpy(r[count].customer.email, token);
                     break;
                 case 8:
-                    strcpy(r[i].customer.phone_number, token);
-                    r[i].customer.phone_number[strcspn(r[i].customer.phone_number, "\n")] = '\0';
+                    strcpy(r[count].customer.phone_number, token);
+                    r[count].customer.phone_number[strcspn(r[count].customer.phone_number, "\n")] = '\0';
                     break;
             }
             token = strtok(NULL, ",");
@@ -90,24 +90,27 @@ void read_Reservation(Reservation r[], int n, FILE *Reserve) {
         int j = 0;
         while (datetoken != NULL) {
             if (j == 0)
-                r[i].check_in_date.day = atoi(datetoken);
+                r[count].check_in_date.day = atoi(datetoken);
             else if (j == 1)
-                r[i].check_in_date.month = atoi(datetoken);
+                r[count].check_in_date.month = atoi(datetoken);
             else if (j == 2)
-                r[i].check_in_date.year = atoi(datetoken);
+                r[count].check_in_date.year = atoi(datetoken);
 
             datetoken = strtok(NULL, "-");
             j++;
         }
 
         // Check if all fields are parsed correctly; skip if any field is invalid
-        if (k < 9 || r[i].check_in_date.day == 0 || r[i].check_in_date.month == 0 || r[i].check_in_date.year == 0) {
+        if (k < 9 || r[count].check_in_date.day == 0 || r[count].check_in_date.month == 0 || r[count].check_in_date.year == 0) {
             //printf("Skipping invalid reservation: %s", string_line);
             continue;
         }
-        i++;
+        count++;
     }
+
+    return count; // Return the actual count of successfully read reservations
 }
+
 
 void read_Rooms(Room r[], int *count, FILE *room) {
     char line[200];
@@ -144,10 +147,11 @@ void update_Room(Room r[], int n, FILE **room) {
 }
 
 // Update room status
-void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room_file) {
-    int room_number = atoi(room_n),flag=1;
+void update_room_status(int room_n, int room_count, Room rooms[], FILE **room_file) {
+    //int room_number = atoi(room_n)//
+    int flag=1;
     for (int i = 0; i < room_count; i++) {
-        if (rooms[i].number == room_number) {
+        if (rooms[i].number == room_n) {
             if (strcmp(rooms[i].status, "Available") == 0)
                 {
                 strcpy(rooms[i].status, "Reserved");
@@ -369,7 +373,7 @@ int read_date(Date *d)
     char date[100], tmpdate[100], *token;
     int i=0, day, month, year;
     fgets(date, 100, stdin);
-    if(date[0]=='\n') return -1;
+    if(date[0]=='\n') return 5;  // i just like number 5
     trim(date);
     strcpy_s(tmpdate, 100, date);
     int n = strlen(date);
@@ -435,6 +439,7 @@ int read_room_category(char *category)
     {
         printf("Enter your choice (1, 2, or 3): ");
         fgets(input, sizeof(input), stdin);
+        if(input[0]=='\n') return 5;
 
         // Remove newline character from input
         input[strcspn(input, "\n")] = '\0';
@@ -497,13 +502,12 @@ int generate_unique_Randoms(Reservation r[], int n) {
 
 Room find_room(Room room[], int n, char *category)
 {
-    Room r={0};
     for(int i=0; i<n; i++)
     {
         if(strcmp(room[i].category, category)==0 && strcmp(room[i].status, "Available")==0)
-            r = room[i];
+            return room[i];
     }
-
+    Room r={0};
     return r;
 }
 
@@ -572,7 +576,7 @@ int add_reservation(FILE **reservation, Reservation new_res)
     return 1;
 }
 
-void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
+void input_reservation(FILE **reservation, FILE **room, Reservation res_arr[], Room room_arr[], int n, int rooms_number)
 {
     Reservation new_res; CustomerInfo c; Date d;
     char date[15], *datetoken, category[15];
@@ -599,7 +603,8 @@ void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
     }
 
     printf("check-in Date: ");
-    if(!read_date(&d) || read_date==-1)
+    int verifyDate = read_date(&d);
+    if(verifyDate==0 || verifyDate==5)
     {
         printf("Invalid Date!\nMake sure the date follows this format (DD MM YYYY)");
         return;  // change it to ask the user if he wants to try again!!!
@@ -609,7 +614,8 @@ void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
         printf("Invalid Number of Nights!\n");
         return;  // change it to ask the user if he wants to try again!!!
     }
-    if(!read_room_category(category))
+    int verifyCat = read_room_category(category);
+    if(verifyCat==0 || verifyCat==5)
     {
         printf("Invalid Room category!\nYou can choose a category from (SeaView-LakeView-GardenView)");
         return;  // change it to ask the user if he wants to try again!!!
@@ -619,16 +625,16 @@ void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
     new_res.customer = c;
     strcpy_s(new_res.status, 15, "unconfirmed");
 
-    new_res.room = find_room(room, n, category);
+    new_res.room = find_room(room_arr, n, category);
     if(new_res.room.number==0)
     {
         printf("Coudn't find a Room!");
         return;
     }
 
-    new_res.reservation_id = generate_unique_Randoms(r, n);
+    update_room_status(new_res.room.number, rooms_number, room_arr, &*room);
 
-
+    new_res.reservation_id = generate_unique_Randoms(res_arr, n);
 
     printf("Reservation is done succesfully!\nThe Reservation ID is: %d\n", new_res.reservation_id);
     printf("--------------------------------------------------\n");
@@ -645,7 +651,7 @@ void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
     printf("Phone number: %s\n", new_res.customer.phone_number);
     printf("--------------------------------------------------\n");
 
-    if(saveChanges)
+    if(saveChanges())
     {
         if(!add_reservation(&*reservation, new_res))
         {
@@ -660,22 +666,139 @@ void input_reservation(FILE **reservation, Reservation r[], int n, Room room[])
     }
 }
 
+void query(Reservation reservations[], int res_count, Room rooms[], int room_count) {
+    char choice_str[10]; // Buffer for choice input
+    int choice; 
+    CustomerInfo c = {0};
+
+    printf("Select query type:\n");
+    printf("1. Search by customer name\n");
+    printf("2. Search by room number\n");
+    printf("3. Search by room status\n");
+    printf("Enter your choice: ");
+    fgets(choice_str, sizeof(choice_str), stdin); // Read input as string
+    choice = atoi(choice_str); // Convert string to integer
+
+    switch (choice) {
+        case 1: {
+            char search_name[100];
+            if (!read_name(&c)) {
+                printf("Invalid Name!\n");
+                break;
+            } else {
+                strcpy(search_name, c.name);
+
+                int found = 0;
+                for (int i = 0; i < res_count; i++) {
+                    if (strcmp(reservations[i].customer.name, search_name) == 0) {
+                        found = 1;
+                        printf("Reservation Details:\n");
+                        printf("Reservation ID: %d\n", reservations[i].reservation_id);
+                        printf("Room Number: %d\n", reservations[i].room.number);
+                        printf("Status: %s\n", reservations[i].status);
+                        printf("Customer Name: %s\n", reservations[i].customer.name);
+                        printf("Customer ID: %s\n", reservations[i].customer.id);
+                        printf("Email: %s\n", reservations[i].customer.email);
+                        printf("Phone Number: %s\n", reservations[i].customer.phone_number);
+                        printf("Number of Nights: %d\n", reservations[i].num_nights);
+                        printf("Check-in Date: %02d-%02d-%04d\n\n", 
+                               reservations[i].check_in_date.day, 
+                               reservations[i].check_in_date.month, 
+                               reservations[i].check_in_date.year);
+                    }
+                }
+                if (!found) {
+                    printf("No reservations found for customer name: %s\n", search_name);
+                }
+                break;
+            }
+        }
+        case 2: {
+            char room_number_str[10];
+            int room_number;
+            printf("Enter room number: ");
+            fgets(room_number_str, sizeof(room_number_str), stdin);
+            room_number = atoi(room_number_str);
+
+            int found = 0;
+            for (int i = 0; i < res_count; i++) {
+                if (reservations[i].room.number == room_number) {
+                    found = 1;
+                    printf("Room Details:\n");
+                    printf("Room Number: %d\n", reservations[i].room.number);
+                    printf("Status: %s\n", reservations[i].status);
+                    printf("Assigned Guest: %s\n", reservations[i].customer.name);
+                    printf("Guest ID: %s\n", reservations[i].customer.id);
+                    printf("Email: %s\n", reservations[i].customer.email);
+                    printf("Phone Number: %s\n", reservations[i].customer.phone_number);
+                    break;
+                }
+            }
+            if (!found) {
+                printf("No reservations found for room number: %d\n", room_number);
+            }
+            break;
+        }
+        case 3: {
+            char status_choice_str[10];
+            int status_choice;
+            printf("Enter room status:\n");
+            printf("1. Available\n");
+            printf("2. Occupied\n");
+            printf("Enter your choice: ");
+            fgets(status_choice_str, sizeof(status_choice_str), stdin);
+            status_choice = atoi(status_choice_str);
+
+            // Validate user input
+            if (status_choice != 1 && status_choice != 2) {
+                printf("Invalid choice. Please enter 1 for Available or 2 for Occupied.\n");
+                break;
+            }
+
+            // Map choice to status
+            char room_status[20];
+            if (status_choice == 1) {
+                strcpy(room_status, "Available");
+            } else if (status_choice == 2) {
+                strcpy(room_status, "Occupied");
+            }
+
+            int found = 0;
+            printf("Rooms with status '%s':\n", room_status);
+            for (int i = 0; i < room_count; i++) {
+                if (strcmp(rooms[i].status, room_status) == 0) {
+                    found = 1;
+                    printf("Room Number: %d (%s)\n", rooms[i].number, rooms[i].category);
+                }
+            }
+            if (!found) {
+                printf("No rooms found with status: %s\n", room_status);
+            }
+            break;
+        }
+        default:
+            printf("Invalid choice.\n");
+            break;
+    }
+}
+
+
 int main() {
     FILE *reservation = NULL, *room = NULL, *users = NULL;
 
     // Open files
     if (!open_files(&reservation, &room, &users)) return 0; // Exit on failure
 
-    int n=10, room_num=0;
-    Reservation res_arr[10] = {0}; // Initialize array
-    Room room_arr[10] = {0};
+    int n=100, room_num=0, reservation_count=0;
+    Reservation res_arr[n] = {0}; // Initialize array
+    Room room_arr[n] = {0};
 
     // Read reservations from file
-    read_Reservation(res_arr, n, reservation);
+    reservation_count= read_Reservation(res_arr, n, reservation);
     read_Rooms(room_arr, &room_num, room);
     
     // Sort reservations by date
-    sort_by_date(res_arr, 5, &reservation);
+    sort_by_date(res_arr, n, &reservation);
 
     // Print the reservations
     /*for (int i = 0; i < 5; i++) { // Correct loop range
@@ -694,7 +817,8 @@ int main() {
     }*/
 
     //Reservation r;
-    input_reservation(&reservation, res_arr, n, room_arr);
+    query(res_arr, n, room_arr, n);
+    //input_reservation(&reservation, &room, res_arr, room_arr, n, room_num);
     close_files(reservation, room, users);
     return 0;
 }
