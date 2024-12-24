@@ -583,8 +583,7 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
 
              //Modify Room category
 
-            if(strcmp(r[i].status,"confirmed")==0)
-                is_confirmed = 1;
+
 
             old_room_num = r[i].room.number;
 
@@ -597,12 +596,12 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
 
             r[i].room = find_room(room_arr,n,category);
 
-            flag = 1;
+
 
             if(r[i].room.number==0)
                 {
                 printf("This category is not available\n");
-                flag = 0;
+
                 }
 
 
