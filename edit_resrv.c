@@ -229,8 +229,8 @@ int read_room_category(char*category)
 
 
 // Update room status
-void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room_file) {
-    int room_number = atoi(room_n),flag=1;
+void update_room_status(int room_number, int room_count, Room rooms[], FILE **room_file) {
+    int flag=1;
     for (int i = 0; i < room_count; i++) {
         if (rooms[i].number == room_number) {
             if (strcmp(rooms[i].status, "Available") == 0)
@@ -394,10 +394,10 @@ int read_date(Date *d)
     d->day=day;
     return 1;
 }
-void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation,FILE **Room)
+void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation,FILE **room_file)
 {
     //validate id and room num don't forget
-    int  res_id = 0, room_number = 0, found = 0; //found flag as indication the resrv was found
+    int  res_id = 0, room_number = 0,old_room_num=0, found = 0,i=0; //found flag as indication the resrv was found
     char res_id_str[MAX_STRING_LENGTH],room_number_str[MAX_STRING_LENGTH];
     int is_confirmed = 0;
     char choice[MAX_STRING_LENGTH];
@@ -445,7 +445,7 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
         goto rescanchoice;
 
     }
-     for (int i = 0; i < n; i++) {
+     for (i = 0; i < n; i++) {
         if ((atoi(choice) == 1 && r[i].reservation_id == res_id) ||
             (atoi(choice) == 2 && r[i].room.number == room_number)) {
 
@@ -583,23 +583,27 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
 
              //Modify Room category
 
-            if(strcmp(r[i].status,"confirmed")==0){}
+            if(strcmp(r[i].status,"confirmed")==0)
                 is_confirmed = 1;
 
-            int old_room_num = r[i].room.number;
+            old_room_num = r[i].room.number;
 
             char category[SHORT_LENGTH];
-            rescan_room_catg:
 
-            if (!read_room_category(category))
-                    goto rescan_room_catg;
+
+            if (!read_room_category(category));
+
 
 
             r[i].room = find_room(room_arr,n,category);
-            printf("%d",r[i].room.number);
+
+            flag = 1;
 
             if(r[i].room.number==0)
-                printf("The %s category is not available\n",category);
+                {
+                printf("This category is not available\n");
+                flag = 0;
+                }
 
 
 
@@ -616,8 +620,10 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
     } else {
         if(saveChanges()){
         // Save updates to file
-        if(is_confirmed);
 
+
+        update_room_status(old_room_num,n,room_arr,room_file);
+        update_room_status(r[i].room.number,n,room_arr,room_file);
 
         update_Reservation(r, n, reservation);
         printf("\nReservation updated successfully.\n");
