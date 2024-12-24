@@ -189,7 +189,7 @@ int read_room_category(char*category)
         fgets(input, sizeof(input), stdin);
 
         if(input[0]=='\n')
-            return 5; // i just like number 5 ;)
+            return 5;
 
         // Remove newline character from input
         input[strcspn(input, "\n")] = '\0';
@@ -590,7 +590,8 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
             char category[SHORT_LENGTH];
 
 
-            if (!read_room_category(category));
+            if (read_room_category(category)==5)
+                break; //leave blank in choosing category
 
 
 
@@ -603,11 +604,6 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
                 printf("This category is not available\n");
 
                 }
-
-
-
-
-
 
                     break; //exit loop
 
