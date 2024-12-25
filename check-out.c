@@ -105,7 +105,7 @@ int read_date(Date *d)
 // Update Room information in file
 void update_Room(Room r[], int n, FILE **room)
 {
-    *room = freopen("Room.txt", "w+", *room); // Clear file contents before updating
+    *room = freopen("Files\\Room.txt", "w+", *room); // Clear file contents before updating
 
     for (int i = 0; i < n; i++)
     {
@@ -147,9 +147,9 @@ int daysInMonth(int month, int year)
 
 Date addingDays(Date date, int num_nights)
 {
-    while (num_nights>0)
+    while (num_nights > 0)
     {
-        int daysCurrentMonth = daysInMonth(date.month,date.year);
+        int daysCurrentMonth = daysInMonth(date.month, date.year);
         if (date.day + num_nights <= daysCurrentMonth)
         {
             date.day += num_nights;
@@ -157,7 +157,7 @@ Date addingDays(Date date, int num_nights)
         }
         else
         {
-            num_nights -= (daysCurrentMonth - date.day +1);
+            num_nights -= (daysCurrentMonth - date.day);
             date.day = 1;
             date.month++;
             if (date.month > 12)
@@ -171,16 +171,16 @@ Date addingDays(Date date, int num_nights)
     return date;
 }
 
-int dateToDays(Date date) // converts date to number of days since a reference
+int dateToDays(Date date)
 {
     int days = 0;
-    for (int y=1; y<date.year; y++)
+    for (int y = 1; y < date.year; y++)
     {
-        days += isLeap(date.year) ? 366 : 365;
+        days += isLeap(y) ? 366 : 365;
     }
-    for (int m=1; m<date.month; m++)
+    for (int m = 1; m < date.month; m++)
     {
-        days += daysInMonth(m,date.year);
+        days += daysInMonth(m, date.year);
     }
     days += date.day;
 
@@ -329,6 +329,7 @@ void read_Room(Room room[], int n, FILE *Reserve)
         i++;
     }
 }
+
 void update_Reservation(Reservation r[], int n, FILE **reservation)
 {
     *reservation = freopen("Files\\Reservation.txt", "w+", *reservation); // Clear file contents before updating it.
@@ -345,7 +346,6 @@ void update_Reservation(Reservation r[], int n, FILE **reservation)
                 r[i].customer.phone_number);
     }
 }
-
 
 int saveChanges()
 {
@@ -483,9 +483,9 @@ int main()
     }
 
 
-    int n=10, room_num=0, room_count=0;
+    int n=100, room_num=0, room_count=0;
     char room_number[100];
-    Reservation res_arr[10] = {0}; // Initialize array
+    Reservation res_arr[100] = {0}; // Initialize array
     Room room_arr[100] = {0};
 
     // Read reservations from file
