@@ -9,6 +9,37 @@
 
 void menu()
 {
+
+
+
+
+    FILE *reservation = NULL, *room = NULL, *users = NULL;
+
+
+
+
+    // Open files
+    if (!open_files(&reservation, &room, &users)) return 0; // Exit on failure
+
+    //login(users);
+
+    Reservation res_arr[100] = {0}; // Initialize array
+    Room room_arr[100] = {0};
+
+
+
+    // Read reservations from file
+    read_Reservation(res_arr, 100, reservation);
+
+    // Read rooms from file
+
+    int n = 0;
+    Date d;
+
+    read_Rooms(room_arr,&n,room);
+
+    //sort_by_date(res_arr, n, &reservation);
+
     char choice_str[15];
     int choice;
     system("cls");
@@ -30,58 +61,100 @@ void menu()
 
     switch (choice) {
         case 1: {
-            input_reservation()
+            system("cls");
+            input_reservation(&reservation, &room, res_arr, room_arr, 100, 100);
+
             break;
         }
         case 2: {
-            
+            system("cls");
+            check_in(res_arr, 100, &reservation, room_arr, 100, &room);
+
             break;
         }
         case 3: {
-            
+            system("cls");
+            cancel_Reservation(res_arr,room_arr,100, &reservation,&room);
+
             break;
         }
         case 4: {
+            system("cls");
+            check_out(100, res_arr, room_arr, &reservation, &room);
 
             break;
         }
         case 5: {
-            
+
             break;
         }
         case 6: {
-            
+             char tmp[MAX_STRING_LENGTH],name[MAX_STRING_LENGTH]="",id[MAX_STRING_LENGTH]="";
+             printf("Please enter the ID or the name: ");
+
+             gets(tmp);
+             strcpy(name,tmp);
+             strcpy(id,tmp);
+
+             view_coustmer_details(name, id, res_arr, 100);
+
             break;
         }
         case 7: {
-            
+            system("cls");
+            edit_Reservation(res_arr,room_arr,100, &reservation,&room);
+
             break;
         }
         case 8: {
+            system("cls");
+            query(res_arr, 100, room_arr, 100);
 
             break;
         }
         case 9: {
+            system("cls");
+            printf("Enter the date(DD MM YYYY): ");
+            read_date(&d);
+            printf("\n");
+            report( d, res_arr, 100);
 
             break;
         }
         case 10: {
-
+            system("cls");
+            exit_Program();
             break;
         }
         default:
             printf("Invalid choice.\n");
             break;
+
     }
+    close_files(reservation, room, users);
 }
 
 int main()
 {
-    FILE
-    printf("Here is login: "); int n;
 
-    scanf("%d", &n);
-    system("cls");
+
     menu();
+
+
+
+
+
+
+
+
+
+
+
+
     return 0;
+
+
+
+
+
 }
