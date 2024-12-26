@@ -24,5 +24,6 @@ void view_coustmer_details(char name[], char id[], Reservation r[], int n);
 int check_in(Reservation res_arr[], int n, FILE **reservation, Room rooms[], int room_count, FILE **room_file);
 int checkout_bill(Date check_in, Date checkout, int price_per_night, int *nights_stayed);
 int check_out(int n, Reservation r[], Room rooms[], FILE **reservation, FILE **room);
+void check_room_availability(Room room[], int n);
 
 #endif // RESERVATION_H
