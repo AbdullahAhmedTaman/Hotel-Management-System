@@ -85,6 +85,8 @@ void menu()
             break;
         }
         case 5: {
+             system("cls");
+             check_room_availability(room_arr, 100);
 
             break;
         }
