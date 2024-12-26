@@ -95,7 +95,8 @@ void login(FILE *users)
         if (login_check) {
             printf("\nLogged in successfully\nWelcome back, %s!\n", admin.username);
             printf("______________________________________________________\n");
-            system("pause");
+            printf("Press any key to proceed to menu: ");
+            system("pause>0");
         } else {
             system("cls");
             printf("______________________Login Page______________________\n\n");
