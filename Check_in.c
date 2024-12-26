@@ -192,68 +192,58 @@ int read_date(Date *d)
     d->day=day;
     return 1;
 }
-void read_Room(Room room[], int n, FILE *Reserve)
-{
-    char string_line[200];
+
+void read_Rooms(Room r[], int *count, FILE *room) {
+    char line[200];
     int i = 0;
-    while (fgets(string_line, sizeof(string_line), Reserve) && i < n) {
-        char *token, *datetoken, date[15];
-        char tmpstr[200];
-        strcpy(tmpstr, string_line);
 
-        token = strtok(tmpstr, ",");
-        int k = 0;
-
-        while (token != NULL) {
-            switch (k) {
-                case 0:
-                    room[i].number = atoi(token);
-                    break;
-                case 1:
-                    strcpy_s(room[i].status, 15,token);
-                    break;
-                case 2:
-                    strcpy_s(room[i].category, 15,token);
-                    break;
-                case 3:
-                    room[i].ppn = atoi(token);
-                    break;
-            }
-            token = strtok(NULL, " ");
-            k++;
+    while (fgets(line, sizeof(line), room)) {
+        if (sscanf(line, "%d %s %s %d",
+                   &r[i].number, r[i].status, r[i].category, &r[i].ppn) == 4) {
+            i++;
+        } else {
+           // printf("Skipping invalid room line: %s", line);
         }
-        // Check if all fields are parsed correctly; skip if any field is invalid
-        if (k < 4 || room[i].number == 0) {
-           // printf("Skipping invalid room: %s", string_line);
-            continue;
-        }
-        i++;
     }
+    *count = i; // Set count to the number of valid rooms read
+    //printf("Total rooms read: %d\n", *count);
 }
+
+
 // Update Room information in file
 void update_Room(Room r[], int n, FILE **room) {
     *room = freopen("Files\\Room.txt", "w+", *room); // Clear file contents before updating
+    if (!*room) {
+        printf("Error reopening Room file for writing");
+        return;
+    }
 
     for (int i = 0; i < n; i++) {
-        fprintf(*room, "%d %s %s %d\n",
-                r[i].number, r[i].status, r[i].category, r[i].ppn);
+        if (r[i].number > 0 && strlen(r[i].status) > 0 && strlen(r[i].category) > 0) {
+            fprintf(*room, "%d %s %s %d\n",
+                    r[i].number, r[i].status, r[i].category, r[i].ppn);
+        } else {
+            //printf("Skipping invalid room data at index %d\n", i);
+        }
     }
 }
+
 // Update room status
-void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room_file) {
-    int room_number = atoi(room_n),flag=1;
+void update_room_status(int room_n, int room_count, Room rooms[], FILE **room_file) {
+
+    int flag=1;
     for (int i = 0; i < room_count; i++) {
-        if (rooms[i].number == room_number) {
+        if (rooms[i].number == room_n) {
             if (strcmp(rooms[i].status, "Available") == 0)
                 {
                 strcpy(rooms[i].status, "Reserved");
-                printf("THE STATUS UPDATED SUCCSEFULLY");
+                printf("THE STATUS UPDATED SUCCSEFULLY\n");
                 flag=0;
                 }
             else if (strcmp(rooms[i].status, "Reserved") == 0)
                 {
                 strcpy(rooms[i].status, "Available");
-                printf("THE STATUS UPDATED SUCCSEFULLY");
+                printf("THE STATUS UPDATED SUCCSEFULLY\n");
                 flag=0;
                 }
         }
@@ -262,7 +252,6 @@ void update_room_status(char room_n[], int room_count, Room rooms[], FILE **room
     printf("THE ROOM IS NOT FOUND\n");
     update_Room(rooms, room_count, room_file);
 }
-
 // verification of Check in date
 int verify_Check_in_Date(Date current_date, Date check_in_date)
 {
@@ -346,13 +335,15 @@ int check_in(Reservation res_arr[], int n, FILE **reservation, Room rooms[], int
                     }
                     else
                     {
+                        // Update reservation status
                         strcpy(res_arr[i].status, "confirmed");
                         printf("Reservation status updated to 'Confirmed'.\n");
 
                         // Update room status to "Reserved"
                         char room_number_str[10];
                         sprintf(room_number_str, "%d", res_arr[i].room.number);
-                        update_room_status(room_number_str, 100, rooms, room_file);
+                        printf("Triggering update_room_status for room %s\n", room_number_str);
+                        update_room_status(room_number_str, room_count, rooms, room_file);
                     }
 
                     // Update the reservation in the file
@@ -372,10 +363,12 @@ int check_in(Reservation res_arr[], int n, FILE **reservation, Room rooms[], int
 }
 
 
+
 int main()
 {
     FILE *reservation = NULL, *room = NULL, *users = NULL;
-    Room rooms[100];
+    Room rooms[100]={0};
+    int roomcount;
 
     // Open files
     if (!open_files(&reservation, &room, &users))
@@ -385,7 +378,7 @@ int main()
 
     // Read reservations and rooms from files
     read_Reservation(res_arr, 5, reservation);
-    read_Room(rooms, 100, room); // Ensure room count is passed
+    read_Rooms(rooms, &roomcount, room); // Ensure room count is passed
 
     if (check_in(res_arr, 5, &reservation, rooms, 100, &room))
     {
