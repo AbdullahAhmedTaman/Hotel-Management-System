@@ -421,6 +421,7 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
         if(!isdigit(choice[j])&&temp_n>1)
             {
                 printf("Invalid choice\n");
+
                  flag =0;
                 break;
             }
