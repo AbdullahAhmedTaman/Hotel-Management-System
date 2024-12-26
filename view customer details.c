@@ -121,7 +121,7 @@ void view_coustmer_details(char name[], char id[], Reservation r[], int n) {
 }
 
 int main() {
-    system("color b0");
+    system("color f1");
     Reservation r[100];
     FILE*res,*rooms,*users;
     open_files(&res,&rooms,&users);
