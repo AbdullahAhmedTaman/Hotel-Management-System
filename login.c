@@ -39,6 +39,24 @@ void close_files(FILE *res, FILE *room, FILE *user) {
     if (user) fclose(user);
 }
 
+void menu()
+{
+    system("cls");
+    printf("__:Main Menu:__\n");
+    printf("1. Reserve a Room\n");
+    printf("2. Check-in\n");
+    printf("3. Cancel Reservation\n");
+    printf("4. Check-out\n");
+    printf("5. Check Room Availability\n");
+    printf("6. View Customer Details\n");
+    printf("7. Edit Reservation Details\n");
+    printf("8. Query(search)\n");
+    printf("9. Reservation Report\n");
+    printf("10. Exit\n");
+    printf("---------------------------------------------\n");
+    printf("Choose a number from (1-10): ");
+}
+
 
 
 
@@ -76,12 +94,16 @@ void login(FILE *users)
 
         if (login_check) {
             printf("\nLogged in successfully\nWelcome back, %s!\n", admin.username);
+            printf("______________________________________________________\n");
+            system("pause");
         } else {
-            printf("\nIncorrect username or password. Please try again.\n\n");
+            system("cls");
+            printf("______________________Login Page______________________\n\n");
+            printf("\n\aIncorrect username or password. Please try again.\n\n");
         }
     }
 
-    printf("______________________________________________________\n");
+
 }
 
 int main()
@@ -94,6 +116,8 @@ int main()
     if (!open_files(&reservation, &room, &users)) return 0; // Exit on failure
 
     login(users);
+
+
 
     close_files(reservation, room, users);
 
