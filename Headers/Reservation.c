@@ -365,6 +365,7 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
             re_enter_phone:
             printf("Enter new mobile current: %s: ", tmp_phone_num);
             fgets(input, MAX_STRING_LENGTH, stdin);
+            input[strcspn(input, "\n")] = '\0';
             remove_spaces(input);
             j=0,flag=1;
 
