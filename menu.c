@@ -175,7 +175,7 @@ void menu()
                 {
                     system("cls");
                     printf("Program closed successfully.\n");
-                    break;
+                    return;
                 }
             }
             else
