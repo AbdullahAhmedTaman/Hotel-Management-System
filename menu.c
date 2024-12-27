@@ -1,16 +1,51 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "Headers/structs.h"
 #include "Headers/Operations.h"
 #include "Headers/Readings.h"
 #include "Headers/Reservation.h"
 #include "Headers/Verify.h"
 
+// Function to validate numeric input
+int get_valid_choice(int min, int max)
+{
+    char input[15];
+    int choice;
+
+    while (1)
+    {
+        printf("Choose a number from (%d-%d): ", min, max);
+        fgets(input, sizeof(input), stdin);
+        remove_spaces(input);
+
+        // Check if input is numeric
+        int valid = 1;
+        for (size_t i = 0; i < strlen(input) - 1; i++)   // Exclude newline
+        {
+            if (!isdigit(input[i]))
+            {
+                valid = 0;
+                break;
+            }
+        }
+
+        if (valid)
+        {
+            choice = atoi(input);
+            if (choice >= min && choice <= max)
+            {
+                return choice; // Valid choice
+            }
+        }
+
+        printf("Invalid input. Please enter a number between %d and %d.\n", min, max);
+    }
+}
+
 void menu()
 {
-
-
     system("color 06");
 
     FILE *reservation = NULL, *room = NULL, *users = NULL;
@@ -32,10 +67,10 @@ void menu()
 
     read_Rooms(room_arr, &n, room);
 
-    char choice_str[15];
     int choice;
 
-    do {
+    do
+    {
         system("color 06");
         system("cls");
         printf("_________________:Main Menu:_________________\n");
@@ -50,107 +85,114 @@ void menu()
         printf("9. Reservation Report\n");
         printf("10. Exit\n");
         printf("---------------------------------------------\n");
-        printf("Choose a number from (1-10): ");
-        fgets(choice_str, sizeof(choice_str), stdin); // Read input as string
-        choice = atoi(choice_str); // Convert string to integer
 
-        switch (choice) {
-            case 1:
-                system("cls");
-                system("color E0");
-                input_reservation(&reservation, &room, res_arr, room_arr, 100, 100);
-                break;
-            case 2:
-                system("cls");
-                system("color E0");
-                check_in(res_arr, 100, &reservation, room_arr, 100, &room);
-                break;
-            case 3:
-                system("cls");
-                system("color E0");
-                cancel_Reservation(res_arr, room_arr, 100, &reservation, &room);
-                break;
-            case 4:
-                system("cls");
-                system("color E0");
-                check_out(100, res_arr, room_arr, &reservation, &room);
-                break;
-            case 5:
-                system("cls");
-                system("color E0");
-                check_room_availability(room_arr, 100);
-                break;
-            case 6: {
-                system("cls");
-                system("color E0");
-                char tmp[MAX_STRING_LENGTH], name[MAX_STRING_LENGTH] = "", id[MAX_STRING_LENGTH] = "";
-                printf("Please enter the ID or the name: ");
-                gets(tmp);
-                strcpy(name, tmp);
-                strcpy(id, tmp);
-                view_coustmer_details(name, id, res_arr, 100);
-                break;
+        // Get a valid choice
+        choice = get_valid_choice(1, 10);
+
+        switch (choice)
+        {
+        case 1:
+            system("cls");
+            system("color E0");
+            input_reservation(&reservation, &room, res_arr, room_arr, 100, 100);
+            break;
+        case 2:
+            system("cls");
+            system("color E0");
+            check_in(res_arr, 100, &reservation, room_arr, 100, &room);
+            break;
+        case 3:
+            system("cls");
+            system("color E0");
+            cancel_Reservation(res_arr, room_arr, 100, &reservation, &room);
+            break;
+        case 4:
+            system("cls");
+            system("color E0");
+            check_out(100, res_arr, room_arr, &reservation, &room);
+            break;
+        case 5:
+            system("cls");
+            system("color E0");
+            check_room_availability(room_arr, 100);
+            break;
+        case 6:
+        {
+            system("cls");
+            system("color E0");
+            char tmp[MAX_STRING_LENGTH], name[MAX_STRING_LENGTH] = "", id[MAX_STRING_LENGTH] = "";
+            printf("Please enter the ID or the name: ");
+            fgets(tmp, sizeof(tmp), stdin);
+            tmp[strcspn(tmp, "\n")] = '\0'; // Remove trailing newline
+            strcpy(name, tmp);
+            strcpy(id, tmp);
+            view_coustmer_details(name, id, res_arr, 100);
+            break;
+        }
+        case 7:
+            system("cls");
+            system("color E0");
+            edit_Reservation(res_arr, room_arr, 100, &reservation, &room);
+            break;
+        case 8:
+            system("cls");
+            system("color E0");
+            query(res_arr, 100, room_arr, 100);
+            break;
+        case 9:
+            system("cls");
+            system("color E0");
+            printf("Enter the date(DD MM YYYY): ");
+            read_date(&d);
+            printf("\n");
+            report(d, res_arr, 100);
+            break;
+        case 10:
+            system("cls");
+            system("color 06");
+            exit_Program();
+            return; // Exit the function
+        default:
+            printf("Invalid choice. Please try again.\n");
+            break;
+        }
+
+        char return_choice[50]; // Allow for longer input
+        int valid_choice = 0;
+
+        do
+        {
+            printf("\nWould you like to return to the menu or exit? (Any key for Menu, E/e for Exit): ");
+            fgets(return_choice, sizeof(return_choice), stdin); // Read the input as a string
+            return_choice[strcspn(return_choice, "\n")] = '\0'; // Remove trailing newline
+
+            remove_spaces(return_choice); // Remove all spaces from the input
+
+            if (strlen(return_choice) == 1)
+            {
+                valid_choice = 1; // Input is valid
+                if (tolower(return_choice[0]) == 'e')
+                {
+                    system("cls");
+                    printf("Program closed successfully.\n");
+                    break;
+                }
             }
-            case 7:
-                system("cls");
-                system("color E0");
-                edit_Reservation(res_arr, room_arr, 100, &reservation, &room);
-                break;
-            case 8:
-                system("cls");
-                system("color E0");
-                query(res_arr, 100, room_arr, 100);
-                break;
-            case 9:
-                system("cls");
-                system("color E0");
-                printf("Enter the date(DD MM YYYY): ");
-                read_date(&d);
-                printf("\n");
-                report(d, res_arr, 100);
-                break;
-            case 10:
-                system("cls");
-                system("color 06");
-                exit_Program();
-                break;
-            default:
-                system("color 06");
-                printf("Invalid choice. Please try again.\n");
-                break;
+            else
+            {
+                printf("Invalid input. Please enter a single character.\n");
+            }
         }
+        while (!valid_choice);
 
-        if (choice != 10) {
-            printf("\nPress Enter to return to the menu...");
-            getchar(); // Wait for user to press Enter
-        }
+    }
+    while (1);
 
-    } while (choice != 10);
     close_files(reservation, room, users);
 }
 
 int main()
 {
-
-
-
     menu();
-
-
-
-
-
-
-
-
-
-
-
-
     return 0;
-
-
-
-
-
 }
