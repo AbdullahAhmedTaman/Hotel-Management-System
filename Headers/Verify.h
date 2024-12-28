@@ -15,5 +15,6 @@ int verify_Reservation(int reservation_id, Reservation r[], int n);
 int daysInMonth(int month, int year);
 Date addingDays(Date date, int num_nights);
 int dateToDays(Date date);
+int get_valid_choice(int min, int max);
 
 #endif // VERIFY_H

@@ -266,4 +266,3 @@ int read_room_category(char *category)
     printf("The category you chose: %s\n", category);
     return 1; // Successfully read category
 }
-

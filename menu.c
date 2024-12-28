@@ -8,42 +8,6 @@
 #include "Headers/Reservation.h"
 #include "Headers/Verify.h"
 
-// Function to validate numeric input
-int get_valid_choice(int min, int max)
-{
-    char input[15];
-    int choice;
-
-    while (1)
-    {
-        printf("Choose a number from (%d-%d): ", min, max);
-        fgets(input, sizeof(input), stdin);
-        remove_spaces(input);
-
-        // Check if input is numeric
-        int valid = 1;
-        for (size_t i = 0; i < strlen(input) - 1; i++)   // Exclude newline
-        {
-            if (!isdigit(input[i]))
-            {
-                valid = 0;
-                break;
-            }
-        }
-
-        if (valid)
-        {
-            choice = atoi(input);
-            if (choice >= min && choice <= max)
-            {
-                return choice; // Valid choice
-            }
-        }
-
-        printf("Invalid input. Please enter a number between %d and %d.\n", min, max);
-    }
-}
-
 void menu()
 {
     system("color 06");
@@ -55,17 +19,19 @@ void menu()
 
     login(users);
 
-    Reservation res_arr[100] = {0}; // Initialize array
-    Room room_arr[100] = {0};
+    int n = 100;
+    Reservation res_arr[n] = {0}; // Initialize array
+    Room room_arr[n] = {0};
+
+    int res_count=0, room_count=0;
 
     // Read reservations from file
-    read_Reservation(res_arr, 100, reservation);
+    res_count = read_Reservation(res_arr, 100, reservation);
 
     // Read rooms from file
-    int n = 0;
     Date d;
 
-    read_Rooms(room_arr, &n, room);
+    read_Rooms(room_arr, &room_count, room);
 
     int choice;
 
@@ -94,7 +60,7 @@ void menu()
         case 1:
             system("cls");
             system("color E0");
-            input_reservation(&reservation, &room, res_arr, room_arr, 100, 100);
+            input_reservation(&reservation, &room, res_arr, room_arr, n, room_count, &res_count);
             break;
         case 2:
             system("cls");

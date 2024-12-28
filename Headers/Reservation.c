@@ -5,7 +5,8 @@
 #include "Operations.h"
 
 void update_Room(Room r[], int n, FILE **room) {    //done
-    *room = freopen("Files\\Room.txt", "w+", *room); // Clear file contents before updating
+    fclose(*room);
+    *room = fopen("Files\\Room.txt", "w+"); // Clear file contents before updating
     if (!*room) {
         printf("Error reopening Room file for writing");
         return;
@@ -18,6 +19,12 @@ void update_Room(Room r[], int n, FILE **room) {    //done
         } else {
             //printf("Skipping invalid room data at index %d\n", i);
         }
+    }
+    fclose(*room);
+    *room = fopen("Files\\Reservation.txt", "r+"); //reopen the file with the required mode .
+    if (!*room) {
+        printf("Error opening Reservation file");
+        return;
     }
 }
 
@@ -46,7 +53,12 @@ void update_room_status(int room_n, int room_count, Room rooms[], FILE **room_fi
 }
 
 void update_Reservation(Reservation r[], int n, FILE **reservation) {   //done
-    *reservation = freopen("Files\\Reservation.txt", "w+", *reservation); // Clear file contents before updating it.
+    fclose(*reservation); // close the file to change the mode
+    *reservation = fopen("Files\\Reservation.txt", "w+"); // Clear file contents before updating it.
+    if (!*reservation) {
+        printf("Error opening Reservation file");
+        return;
+    }
 
     for (int i = 0; i < n; i++) {
         // Write each reservation to the file without an extra newline at the end
@@ -58,6 +70,14 @@ void update_Reservation(Reservation r[], int n, FILE **reservation) {   //done
                 r[i].check_in_date.year, r[i].customer.email,
                 r[i].customer.phone_number);
     }
+    fclose(*reservation);
+    *reservation = fopen("Files\\Reservation.txt", "r+"); //reopen the file with the required mode .
+    if (!*reservation) {
+        printf("Error opening Reservation file");
+        return;
+    }
+    read_Reservation(r, n, *reservation);
+
 }
 
 void sort_by_date(Reservation r[], int n, FILE **reservation) { //done
@@ -128,106 +148,98 @@ Room find_room(Room room[], int n, char *category)  //done
     return r;
 }
 
-int add_reservation(FILE **reservation, Reservation new_res)    //done
+int add_reservation(FILE **reservation, Reservation new_res, Reservation res_arr[], int n, int res_count)    //done
 {
-    // Open the file in append mode only if not already open
-    if (*reservation == NULL)
-    {
-        *reservation = fopen("Files\\Reservation.txt", "a+");
-        if (*reservation == NULL)
-        {
-            printf("File Error!\n");
-            return 0;
-        }
-    }
-
-    // Validate the reservation ID
+    
     if (new_res.reservation_id == 0)
     {
         return 0;
     }
 
-    // Write the reservation to the file
-    if (fprintf(*reservation, "%d,%d,%s,%s,%s,%d,%02d-%02d-%d,%s,%s",
-                new_res.reservation_id, new_res.room.number, new_res.status,
-                new_res.customer.name, new_res.customer.id, new_res.num_nights,
-                new_res.check_in_date.day, new_res.check_in_date.month,
-                new_res.check_in_date.year, new_res.customer.email,
-                new_res.customer.phone_number) < 0)
-    {
-        printf("Failed to write reservation to the file.\n");
-        return 0;
-    }
-
-    // Ensure the data is flushed to the file
-    fflush(*reservation);
-
+    res_arr[res_count] = new_res;
+    update_Reservation(res_arr, n, &*reservation);
+    
     return 1;
 }
 
-void input_reservation(FILE **reservation, FILE **room, Reservation res_arr[], Room room_arr[], int n, int rooms_number)    //done
+void input_reservation(FILE **reservation, FILE **room, Reservation res_arr[], Room room_arr[], int n, int rooms_number, int *res_count)
 {
-    Reservation new_res; CustomerInfo c; Date d;
+    Reservation new_res; 
+    CustomerInfo c; 
+    Date d;
     char date[15], *datetoken, category[15];
-    printf("Please the provide the following details:\n");
-    if(!read_name(&c))
+    printf("Please provide the following details:\n");
+
+    // Repeatedly ask for a valid name
+    while (!read_name(&c))
     {
-        printf("Invalid name!\nName should only contain alphabet characters");
-        return;   // change it to ask the user if he wants to try again!!!
-    }
-    if(!read_NID(&c))
-    {
-        printf("Invalid Ntional ID!\nID should only contain digits");
-        return;   // change it to ask the user if he wants to try again!!!
-    }
-    if(!read_email(&c))
-    {
-        printf("Invalid Email!\n");
-        return;   // change it to ask the user if he wants to try again!!!
-    }
-    if(!read_phone_number(&c))
-    {
-        printf("Invalid Phone number!\nMake sure the the number doesn't contain spaces");
-        return;   // change it to ask the user if he wants to try again!!!
+        printf("Invalid name!\nName should only contain alphabet characters. Please try again:\n");
     }
 
-    printf("check-in Date: ");
-    int verifyDate = read_date(&d);
-    if(verifyDate==0 || verifyDate==5)
+    // Repeatedly ask for a valid National ID
+    while (!read_NID(&c))
     {
-        printf("Invalid Date!\nMake sure the date follows this format (DD MM YYYY)");
-        return;  // change it to ask the user if he wants to try again!!!
+        printf("Invalid National ID!\nID should only contain digits. Please try again:\n");
     }
-    if(!read_non(&new_res))
+
+    // Repeatedly ask for a valid email
+    while (!read_email(&c))
     {
-        printf("Invalid Number of Nights!\n");
-        return;  // change it to ask the user if he wants to try again!!!
+        printf("Invalid Email! Please try again:\n");
     }
-    int verifyCat = read_room_category(category);
-    if(verifyCat==0 || verifyCat==5)
+
+    // Repeatedly ask for a valid phone number
+    while (!read_phone_number(&c))
     {
-        printf("Invalid Room category!\nYou can choose a category from (SeaView-LakeView-GardenView)");
-        return;  // change it to ask the user if he wants to try again!!!
+        printf("Invalid Phone number!\nMake sure the number doesn't contain spaces. Please try again:\n");
     }
+
+    // Repeatedly ask for a valid date
+    int verify_date;
+    do
+    {
+        printf("Check-in Date: ");
+        verify_date = read_date(&d);
+        if(verify_date == 0 || verify_date == 5)
+        {
+            printf("Invalid Date!\nMake sure the date follows this format (DD MM YYYY). Please try again:\n");
+        }
+    } while (verify_date == 0 || verify_date == 5);
+
+    // Repeatedly ask for a valid number of nights
+    while (!read_non(&new_res))
+    {
+        printf("Invalid Number of Nights! Please try again:\n");
+    }
+
+    // Repeatedly ask for a valid room category
+    int verifyCat;
+    do
+    {
+        verifyCat = read_room_category(category);
+        if (verifyCat == 0 || verifyCat == 5)
+        {
+            printf("Invalid Room category!\nYou can choose a category from (SeaView-LakeView-GardenView). Please try again:\n");
+        }
+    } while (verifyCat == 0 || verifyCat == 5);
 
     new_res.check_in_date = d;
     new_res.customer = c;
     strcpy_s(new_res.status, 15, "unconfirmed");
 
-    new_res.room = find_room(room_arr, n, category);
-    if(new_res.room.number==0)
+    new_res.room = find_room(room_arr, rooms_number, category);
+    if (new_res.room.number == 0)
     {
-        printf("Coudn't find a Room!");
+        printf("Couldn't find a Room!\n");
         return;
     }
 
-
+    update_room_status(new_res.room.number, rooms_number, room_arr, &*room);
 
     new_res.reservation_id = generate_unique_Randoms(res_arr, n);
 
-    printf("Reservation is done succesfully!\nThe Reservation ID is: %d\n", new_res.reservation_id);
-    printf("--------------------------------------------------\n");
-    printf("Reservation ID: %d\n", new_res.reservation_id);
+    printf("Reservation is done successfully!\nThe Reservation ID is: %d\n", new_res.reservation_id);
+    printf("-------------------Reservation Details------------------------\n");
     printf("Room number: %d\n", new_res.room.number);
     printf("Reservation status: %s\n", new_res.status);
     printf("Customer name: %s\n", new_res.customer.name);
@@ -238,20 +250,26 @@ void input_reservation(FILE **reservation, FILE **room, Reservation res_arr[], R
             new_res.check_in_date.year);
     printf("Email: %s\n", new_res.customer.email);
     printf("Phone number: %s\n", new_res.customer.phone_number);
-    printf("--------------------------------------------------\n");
+    printf("--------------------------------------------------------------\n");
 
-    if(saveChanges())
+    if (saveChanges())
     {
-        update_room_status(new_res.room.number, rooms_number, room_arr, &*room);
-        if(!add_reservation(&*reservation, new_res))
+        if (!add_reservation(&*reservation, new_res, res_arr, n, *res_count))
         {
-            printf("Reservation Failed!");
-            return;  // yous should ask the user wether to make a new reservation or back to menu
+            printf("Reservation Failed!\nWould you like to make a new reservation or return to the menu? (Enter '1' for new reservation, '2' for menu):\n");
+            int choice;
+            scanf("%d", &choice);
+            if (choice == 1)
+            {
+                input_reservation(reservation, room, res_arr, room_arr, n, rooms_number, res_count);
+            }
+            return;
         }
+        *res_count = *res_count + 1;
     }
     else
     {
-        printf("Reservation cancelled!");
+        printf("Reservation cancelled!\n");
         return;
     }
 }
