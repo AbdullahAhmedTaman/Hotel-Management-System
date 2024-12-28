@@ -17,11 +17,20 @@ void menu()
     // Open files
     if (!open_files(&reservation, &room, &users)) return; // Exit on failure
 
-    login(users);
+    printf("_________________:Hotel Management System:_________________\n");
+    printf("1. Login\n");
+    printf("2. Exit\n");
+    printf("-----------------------------------------------------------\n");
+
+
+
+
+
+
 
     int n = 100;
-    Reservation res_arr[n] = {0}; // Initialize array
-    Room room_arr[n] = {0};
+    Reservation res_arr[100] = {0}; // Initialize array
+    Room room_arr[100] = {0};
 
     int res_count=0, room_count=0;
 
@@ -33,22 +42,48 @@ void menu()
 
     read_Rooms(room_arr, &room_count, room);
 
+    //login & exit menu
+
+    int login_choice = get_valid_choice(1, 2);
+
+    switch (login_choice)
+    {
+        case 1:
+            system("cls");
+            system("color 06");
+            login(users);
+        break;
+
+        case 2:
+            system("cls");
+            system("color 06");
+            sort_by_date(res_arr,100,&*reservation);
+            close_files(reservation, room, users);
+            exit_Program(); //edit to exit only
+            return;
+
+
+    }
+
+
     int choice;
+
+
 
     do
     {
         system("color 06");
         system("cls");
         printf("_________________:Main Menu:_________________\n");
-        printf("1. Reserve a Room\n");
-        printf("2. Check-in\n");
-        printf("3. Cancel Reservation\n");
-        printf("4. Check-out\n");
-        printf("5. Check Room Availability\n");
-        printf("6. View Customer Details\n");
-        printf("7. Edit Reservation Details\n");
-        printf("8. Query(search)\n");
-        printf("9. Reservation Report\n");
+        printf("1.  Reserve a Room\n");
+        printf("2.  Check-in\n");
+        printf("3.  Cancel Reservation\n");
+        printf("4.  Check-out\n");
+        printf("5.  Check Room Availability\n");
+        printf("6.  View Customer Details\n");
+        printf("7.  Edit Reservation Details\n");
+        printf("8.  Query(search)\n");
+        printf("9.  Reservation Report\n");
         printf("10. Exit\n");
         printf("---------------------------------------------\n");
 
@@ -75,7 +110,7 @@ void menu()
         case 4:
             system("cls");
             system("color E0");
-            check_out(100, res_arr, room_arr, &reservation, &room);
+            check_out(100, res_arr, room_arr, &reservation, &room); //fix price issue
             break;
         case 5:
             system("cls");
@@ -87,6 +122,7 @@ void menu()
             system("cls");
             system("color E0");
             char tmp[MAX_STRING_LENGTH], name[MAX_STRING_LENGTH] = "", id[MAX_STRING_LENGTH] = "";
+            printf("_________________:Customer Details:_________________\n");
             printf("Please enter the ID or the name: ");
             fgets(tmp, sizeof(tmp), stdin);
             tmp[strcspn(tmp, "\n")] = '\0'; // Remove trailing newline
@@ -108,6 +144,7 @@ void menu()
         case 9:
             system("cls");
             system("color E0");
+            printf("_________________:Report:_________________\n");
             printf("Enter the date(DD MM YYYY): ");
             read_date(&d);
             printf("\n");
@@ -116,7 +153,9 @@ void menu()
         case 10:
             system("cls");
             system("color 06");
-            exit_Program();
+            sort_by_date(res_arr,100,&*reservation);
+            close_files(reservation, room, users);
+            exit_Program(); //edit to exit only
             return; // Exit the function
         default:
             printf("Invalid choice. Please try again.\n");
@@ -130,9 +169,11 @@ void menu()
         {
             printf("\nWould you like to return to the menu or exit? (Any key for Menu, E/e for Exit): ");
             fgets(return_choice, sizeof(return_choice), stdin); // Read the input as a string
-            return_choice[strcspn(return_choice, "\n")] = '\0'; // Remove trailing newline
-
             remove_spaces(return_choice); // Remove all spaces from the input
+            if(return_choice[0]=='\n');
+
+            else
+            return_choice[strcspn(return_choice, "\n")] = '\0'; // Remove trailing newline
 
             if (strlen(return_choice) == 1)
             {
@@ -140,7 +181,10 @@ void menu()
                 if (tolower(return_choice[0]) == 'e')
                 {
                     system("cls");
-                    printf("Program closed successfully.\n");
+                    printf("Exiting program...");
+                    sleep(2);
+                    sort_by_date(res_arr,100,&*reservation);
+                    close_files(reservation, room, users);
                     return;
                 }
             }
@@ -153,7 +197,7 @@ void menu()
 
     }
     while (1);
-
+    sort_by_date(res_arr,100,&*reservation);
     close_files(reservation, room, users);
 }
 
