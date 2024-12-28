@@ -150,7 +150,7 @@ Room find_room(Room room[], int n, char *category)  //done
 
 int add_reservation(FILE **reservation, Reservation new_res, Reservation res_arr[], int n, int res_count)    //done
 {
-    
+
     if (new_res.reservation_id == 0)
     {
         return 0;
@@ -158,16 +158,17 @@ int add_reservation(FILE **reservation, Reservation new_res, Reservation res_arr
 
     res_arr[res_count] = new_res;
     update_Reservation(res_arr, n, &*reservation);
-    
+
     return 1;
 }
 
 void input_reservation(FILE **reservation, FILE **room, Reservation res_arr[], Room room_arr[], int n, int rooms_number, int *res_count)
 {
-    Reservation new_res; 
-    CustomerInfo c; 
+    Reservation new_res;
+    CustomerInfo c;
     Date d;
     char date[15], *datetoken, category[15];
+    printf("_________________:Reserve a Room:_________________\n");
     printf("Please provide the following details:\n");
 
     // Repeatedly ask for a valid name
@@ -284,9 +285,11 @@ void edit_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservation
     int j=0;
 
     // Ask the user to search by reservation ID or room number
+    printf("_________________:Reservation Edit:_________________\n");
     printf("Search reservation by:\n");
     printf("1. Reservation ID\n");
     printf("2. Room Number\n");
+    printf("----------------------------------------------------\n");
     rescanchoice:
     printf("Enter your choice: ");
 
@@ -531,9 +534,11 @@ void cancel_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservati
     int j=0;
 
     // Ask the user to search by reservation ID or room number
-    printf("Delete reservation by:\n");
+    printf("_________________:Reservation Canceling:_________________\n");
+    printf("Cancel reservation by:\n");
     printf("1. Reservation ID\n");
     printf("2. Room Number\n");
+    printf("---------------------------------------------------------\n");
     rescanchoice:
     printf("Enter your choice: ");
 
@@ -632,6 +637,7 @@ void cancel_Reservation(Reservation r[],Room room_arr[], int n, FILE **reservati
 
 void report(Date d,Reservation r[],int number)
 {
+
  int i=0,flag =0;
  for(i;i<number;i++)
     {
@@ -653,7 +659,9 @@ void report(Date d,Reservation r[],int number)
         printf("customer not found");
  }
 
-void view_coustmer_details(char name[], char id[], Reservation r[], int n) {
+void view_coustmer_details(char name[], char id[], Reservation r[], int n)
+{
+
     int m=strlen(name),i=0;
     formatString(name);
     int flag=0,res_id = atoi(id);
@@ -677,6 +685,8 @@ void view_coustmer_details(char name[], char id[], Reservation r[], int n) {
 }
 
 void query(Reservation reservations[], int res_count, Room rooms[], int room_count) {   //done
+
+    printf("_________________:Query:_________________\n");
     char choice_str[10]; // Buffer for choice input
     int choice;
     CustomerInfo c = {0};
@@ -799,8 +809,11 @@ int check_in(Reservation res_arr[], int n, FILE **reservation, Room rooms[], int
     Date current_date;
 
     // Rewind the file pointer to the beginning and read reservations from the file
-    rewind(*reservation);
-    read_Reservation(res_arr, n, *reservation);
+    //rewind(*reservation);
+    //read_Reservation(res_arr, n, *reservation);
+
+    printf("_________________:Check In:_________________\n");
+
     while (1)
     {
         printf("Enter the reservation ID: ");
@@ -845,10 +858,8 @@ int check_in(Reservation res_arr[], int n, FILE **reservation, Room rooms[], int
                         printf("Reservation status updated to 'Confirmed'.\n");
 
                         // Update room status to "Reserved"
-                        char room_number_str[10];
-                        sprintf(room_number_str, "%d", res_arr[i].room.number);
-                        printf("Triggering update_room_status for room %s\n", room_number_str);
-                        update_room_status(room_number_str, room_count, rooms, room_file);
+                        //printf("Triggering update_room_status for room %d\n", res_arr[i].room.number);
+                        update_room_status(res_arr[i].room.number, room_count, rooms, room_file);
                     }
 
                     // Update the reservation in the file
@@ -886,7 +897,7 @@ int check_out(int n, Reservation r[], Room rooms[], FILE **reservation, FILE **r
     Date checkout_d;
     char input[20]; // Buffer for user input
     char *endptr;
-
+    printf("_________________:Check Out:_________________\n");
     // Ask the user for the room number
     printf("Enter the room number to check out: ");
     while (1)
@@ -918,13 +929,6 @@ int check_out(int n, Reservation r[], Room rooms[], FILE **reservation, FILE **r
         return 1; // Room not found
     }
 
-    // Check if the reservation status is "confirmed"
-    if (strcmp(r[i].status,"unconfirmed")==0) // Replace `CONFIRMED` with the actual value or enum for "confirmed"
-    {
-        printf("\aThe reservation for room %d is not confirmed.\n**Cannot proceed with checkout**\n", room_num);
-        return 2; // Reservation not confirmed
-    }
-
     while (1)
     {
         printf("Enter checkout date (dd mm yyyy): ");
@@ -939,15 +943,24 @@ int check_out(int n, Reservation r[], Room rooms[], FILE **reservation, FILE **r
         }
     }
 
+    int j=0;
+    for(j; j<n; j++)
+    {
+        if(rooms[j].number == room_num)
+        {
+            break;
+        }
+    }
+
     // Calculate the checkout bill based on actual nights stayed
-    bill = checkout_bill(r[i].check_in_date, checkout_d, rooms[i].ppn, &nights_stayed);
+    bill = checkout_bill(r[i].check_in_date, checkout_d, rooms[j].ppn, &nights_stayed);
     if (bill < 0)
     {
         return 3; // Error in bill calculation
     }
 
     printf("PRICE PER NIGHT: %d\nNUMBER OF NIGHTS STAYED: %d\nTOTAL COST: %d\n",
-           rooms[i].ppn, nights_stayed, bill);
+           rooms[j].ppn, nights_stayed, bill);
 
     // Update room status and reservation file
     update_room_status(room_num, n, rooms, &*room);
@@ -961,7 +974,7 @@ int check_out(int n, Reservation r[], Room rooms[], FILE **reservation, FILE **r
 void check_room_availability(Room room[], int n) {
     int room_num;
     char input[15];
-
+    printf("_________________:Room Availability:_________________\n");
     // Get the room number from the user
     printf("Enter room number to check availability: ");
     if (fgets(input, sizeof(input), stdin) == NULL) {
