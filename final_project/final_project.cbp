@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="final_project" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/final_project" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/final_project" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+		</Compiler>
+		<Unit filename="Files/Reservation.txt" />
+		<Unit filename="Files/Room.txt" />
+		<Unit filename="Files/users.txt" />
+		<Unit filename="Headers/Operations.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="Headers/Operations.h" />
+		<Unit filename="Headers/Readings.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="Headers/Readings.h" />
+		<Unit filename="Headers/Reservation.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="Headers/Reservation.h" />
+		<Unit filename="Headers/Verify.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="Headers/Verify.h" />
+		<Unit filename="Headers/structs.h" />
+		<Unit filename="menu.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>

@@ -1,0 +1,134 @@
+# depslib dependency file v1.0
+1584205420 source:c:\users\lenovo\desktop\projects\final_project\main.c
+	<stdio.h>
+	<stdlib.h>
+
+1735418368 source:c:\users\lenovo\desktop\projects\final_project\menu.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+	"Headers/structs.h"
+	"Headers/Operations.h"
+	"Headers/Readings.h"
+	"Headers/Reservation.h"
+	"Headers/Verify.h"
+
+1735411762 c:\users\lenovo\desktop\projects\final_project\headers\structs.h
+
+1735411587 c:\users\lenovo\desktop\projects\final_project\headers\operations.h
+	"structs.h"
+	<stdio.h>
+	<stdlib.h>
+
+1735411640 c:\users\lenovo\desktop\projects\final_project\headers\readings.h
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	<string.h>
+	<ctype.h>
+
+1735411734 c:\users\lenovo\desktop\projects\final_project\headers\verify.h
+	"structs.h"
+	<stdio.h>
+
+1735411684 c:\users\lenovo\desktop\projects\final_project\headers\reservation.h
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	"Readings.h"
+	"Operations.h"
+
+1735418472 source:c:\users\lenovo\desktop\projects\final_project\headers\operations.c
+	"structs.h"
+	<stdio.h>
+	<stdlib.h>
+
+1735411615 source:c:\users\lenovo\desktop\projects\final_project\headers\readings.c
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	<string.h>
+	<ctype.h>
+
+1735418444 source:c:\users\lenovo\desktop\projects\final_project\headers\reservation.c
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	"Readings.h"
+	"Operations.h"
+
+1735411707 source:c:\users\lenovo\desktop\projects\final_project\headers\verify.c
+	"structs.h"
+	<stdio.h>
+	<ctype.h>
+	<string.h>
+
+1735420249 source:c:\users\abdal\onedrive\desktop\final_project\headers\operations.c
+	"structs.h"
+	<stdio.h>
+	<stdlib.h>
+	<ctype.h>
+	<string.h>
+	<unistd.h>
+
+1735420147 c:\users\abdal\onedrive\desktop\final_project\headers\structs.h
+
+1735420271 source:c:\users\abdal\onedrive\desktop\final_project\headers\readings.c
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	<string.h>
+	<ctype.h>
+	<stdlib.h>
+
+1735420153 c:\users\abdal\onedrive\desktop\final_project\headers\verify.h
+	"structs.h"
+	<stdio.h>
+
+1735420291 source:c:\users\abdal\onedrive\desktop\final_project\headers\verify.c
+	"structs.h"
+	<stdio.h>
+	<ctype.h>
+	<string.h>
+	<stdlib.h>
+
+1735428854 source:c:\users\abdal\onedrive\desktop\final_project\headers\reservation.c
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	"Readings.h"
+	"Operations.h"
+	<time.h>
+
+1735420135 c:\users\abdal\onedrive\desktop\final_project\headers\readings.h
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	<string.h>
+	<ctype.h>
+
+1735420140 c:\users\abdal\onedrive\desktop\final_project\headers\operations.h
+	"structs.h"
+	<stdio.h>
+	<stdlib.h>
+
+1735427484 source:c:\users\abdal\onedrive\desktop\final_project\menu.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+	<unistd.h>
+	"Headers/structs.h"
+	"Headers/Operations.h"
+	"Headers/Readings.h"
+	"Headers/Reservation.h"
+	"Headers/Verify.h"
+
+1735420155 c:\users\abdal\onedrive\desktop\final_project\headers\reservation.h
+	"structs.h"
+	<stdio.h>
+	"Verify.h"
+	"Readings.h"
+	"Operations.h"
+
